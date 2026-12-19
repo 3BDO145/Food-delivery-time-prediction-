@@ -1,7 +1,6 @@
-
 # Food Delivery Time Prediction
 
-This project presents a regression-based solution to predict **food delivery time** in minutes using real-world features like distance, traffic, weather, and preparation time.
+A regression project that predicts **food delivery time** in minutes from distance, traffic, weather, and preparation time. The final model is deployed as a live web app.
 
 ---
 
@@ -13,74 +12,60 @@ This project presents a regression-based solution to predict **food delivery tim
 
 ## 🎯 Objective
 
-To accurately predict delivery time and help food delivery services optimize logistics and improve customer experience.
+Predict delivery time accurately to help food delivery services optimize logistics and improve customer experience.
 
 ## 📂 Dataset
 
-- Source: Kaggle
-- Key Features:
-  - Distance_km
-  - Preparation_Time_min
-  - Weather (encoded)
-  - Traffic_Level (encoded)
-- Target: Delivery_Time_min
+- Source: [Food Delivery Time Prediction](https://www.kaggle.com/datasets/denkuznetz/food-delivery-time-prediction) (Kaggle), 1,000 orders and 9 columns.
+- Features used in the final model:
+  - `Distance_km`
+  - `Preparation_Time_min`
+  - `Weather` (one-hot encoded)
+  - `Traffic_Level` (one-hot encoded)
+- Target: `Delivery_Time_min`
 
 ---
 
 ## 🔍 Data Preparation
 
-- Missing values handled using:
-  - Mode for categorical
-- Outliers removed from:
-  - Distance_km
-  - Preparation_Time_min
-  - Delivery_Time_min (IQR method)
+- **Missing values** (30 per column in `Weather`, `Traffic_Level`, `Time_of_Day`, and `Courier_Experience_yrs`):
+  - Filled categorical columns with the mode.
+  - Filled `Courier_Experience_yrs` with the median.
+- **Duplicates:** none found.
+- **Outliers:** checked `Distance_km`, `Preparation_Time_min`, and `Courier_Experience_yrs` with the IQR method. No outliers were found, so no rows were removed.
+- **Feature selection:** used Label Encoding only to inspect the correlation matrix, then dropped `Order_ID`, `Time_of_Day`, `Vehicle_Type`, and `Courier_Experience_yrs` based on their low correlation with the target.
 
-- Used Label Encoding to inspect correlation matrix:
   ![Correlation Matrix](assets/download.png)
 
-- Then applied One-Hot Encoding (get_dummies) before modeling to avoid implicit priority to category values.
+- **Encoding:** applied One-Hot Encoding (`get_dummies`, `drop_first=True`) to `Weather` and `Traffic_Level` before modeling, to avoid implying an order between category values.
 
 ---
 
 ## 📊 Feature Insights
 
-- `Distance_km` has strong positive correlation with delivery time.
-- `Traffic_Level_Low` strongly reduces expected delivery time.
-- Weather conditions like `Snowy` and `Foggy` significantly increase delays.
+Based on the Linear Regression coefficients:
 
-![Feature Importance](assets/download (4).png)
+- `Distance_km` has a strong positive relationship with delivery time.
+- Low traffic (`Traffic_Level_Low`) reduces the expected delivery time.
+- Weather conditions such as `Snowy` and `Foggy` increase delays.
+
+![Feature Importance](assets/download%20(4).png)
 
 ---
 
 ## 📈 Model Training & Evaluation
 
-We tested the following regression models:
+The data was split 80/20 into train and test sets (`random_state=42`). All results below are on the test set.
 
-### Linear Regression
-- MAE: **6.0984**
-- MSE: **79.7831**
-- RMSE: **8.9321**
-- R² Score: **0.822**
-- Adjusted R²: **0.8145**
+| Model | MAE | MSE | RMSE | R² | Adjusted R² |
+|-------|-----|-----|------|----|-------------|
+| **Linear Regression** | **6.0984** | **79.7831** | **8.9321** | **0.8220** | **0.8145** |
+| Ridge Regression | 6.1055 | 80.0719 | 8.9483 | 0.8214 | 0.8139 |
+| Lasso Regression | 6.2275 | 84.0258 | 9.1666 | 0.8125 | 0.8047 |
 
-### Ridge Regression
-- MAE: 6.1055
-- MSE: 80.0719
-- RMSE: 8.9483
-- R² Score: 0.8214
-- Adjusted R²: 0.8139
+Linear Regression scored best on every metric, although the gap with Ridge is very small. I chose it for deployment because it is the simplest model and performs at least as well as the others.
 
-### Lasso Regression
-- MAE: 6.2275
-- MSE: 84.0258
-- RMSE: 9.1666
-- R² Score: 0.8125
-- Adjusted R²: 0.8047
-
-#### ✅ We chose **Linear Regression** for final deployment as it achieved the best performance across all metrics with the least complexity.
-
-### Actual vs Predicted:
+### Actual vs Predicted
 
 | Model | Plot |
 |-------|------|
@@ -88,9 +73,7 @@ We tested the following regression models:
 | Ridge  | ![Ridge](assets/download(5).png) |
 | Lasso  | ![Lasso](assets/download(6).png) |
 
----
-
-## 📈 Delivery Time vs Data columns
+### Delivery Time vs Distance
 
 ![Distance Relationship](assets/download(1).png)
 
@@ -98,9 +81,9 @@ We tested the following regression models:
 
 ## 🚀 Deployment
 
-Live app hosted with Gradio on Hugging Face Spaces.
+The model is deployed as a live app with Gradio on Hugging Face Spaces.
 
-🔗 Try it here: [Live App](https://huggingface.co/spaces/abdelrhman145/food_delivery_time_prediction)
+🔗 [Try the live app](https://huggingface.co/spaces/abdelrhman145/food_delivery_time_prediction)
 
 ---
 
@@ -110,4 +93,12 @@ Live app hosted with Gradio on Hugging Face Spaces.
 - Pandas, NumPy
 - Seaborn, Matplotlib
 - Scikit-learn
-- Streamlit + Hugging Face Spaces
+- Gradio, Hugging Face Spaces
+
+---
+
+## 🔭 Possible Improvements
+
+- Add cross-validation for a more reliable estimate.
+- Compare tree-based models such as Random Forest and XGBoost.
+- Test whether the dropped features (`Courier_Experience_yrs`, `Vehicle_Type`, `Time_of_Day`) improve the results.
