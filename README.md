@@ -81,7 +81,7 @@ Linear Regression scored best on every metric, although the gap with Ridge is ve
 
 ## 🚀 Deployment
 
-The model is deployed as a live app with Gradio on Hugging Face Spaces.
+The model is deployed as a live app built with Streamlit and hosted on Hugging Face Spaces.
 
 🔗 [Try the live app](https://huggingface.co/spaces/abdelrhman145/food_delivery_time_prediction)
 
@@ -93,7 +93,7 @@ The model is deployed as a live app with Gradio on Hugging Face Spaces.
 - Pandas, NumPy
 - Seaborn, Matplotlib
 - Scikit-learn
-- Gradio, Hugging Face Spaces
+- Streamlit, Hugging Face Spaces
 
 ---
 
